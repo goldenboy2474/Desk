@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Desk">
+<meta name="theme-color" content="#121110">
+<title>Desk display</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&family=Schibsted+Grotesk:wght@500;700;800&display=swap">
+<script>(function(){function f(){var w=innerWidth,h=innerHeight,r=document.documentElement,m,s;if(w<700){m='n';s=15/16}else if(h>w){m='p';s=Math.min(w/820,h/1180)}else{m='l';s=Math.min(w/1180,h/820)}r.setAttribute('data-o',m);r.style.fontSize=Math.max(11,16*s)+'px'}f();addEventListener('resize',f)})()</script>
+<style>
+/* VOICE: a quiet broadsheet for one desk, curious rather than urgent
+   IDEA: the front page of a private paper that never stops printing
+   PICTURE: one large plate (sky, painting or photograph of the moment) set like a lead image
+   COLOUR and TYPE: ink-black ground, warm paper-white type, vermilion for marks; Newsreader headlines, Schibsted Grotesk furniture
+   LAYOUT: masthead over a double rule, three columns under heavy section rules, challenges and wander links below */
+:root{--bg:#121110;--ink:#f2ede4;--mute:#9a948a;--rule:#2c2a27;--acc:#ff5a36;--serif:Newsreader,Georgia,"Times New Roman",serif;--sans:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:500 1rem/1.4 var(--sans);-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overflow:hidden}
+[data-o=n] body{overflow:auto}
+a{color:inherit;text-decoration:none}
+h2{font:800 .92rem/1.2 var(--sans);border-top:3px solid var(--ink);padding-top:.45rem;margin-bottom:.55rem;display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}
+h2 small{font-weight:500;font-size:.74rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mute{color:var(--mute)}
+.k{font:700 .76rem/1.2 var(--sans);color:var(--acc)}
+#app{display:grid;height:100vh;height:100dvh;padding:1rem 1.5rem .6rem;gap:1rem 1.6rem;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.95fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head head head" "pic news deep" "play news deep" "wand wand wand";transition:opacity 2s}
+[data-o=p] #app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,.62fr) minmax(0,1fr) auto auto;grid-template-areas:"head head" "pic pic" "news deep" "play play" "wand wand"}
+[data-o=n] #app{display:block;height:auto}
+[data-o=n] #app>*{margin-bottom:1.5rem}
+.dim #app{opacity:.3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app">
+
+<style>
+.head{grid-area:head;position:relative;display:grid;grid-template-columns:auto auto minmax(0,1fr);align-items:end;gap:.4rem 1.6rem;padding-bottom:.65rem;border-bottom:3px solid var(--ink)}
+.head:after{content:"";position:absolute;left:0;right:0;bottom:-7px;height:1px;background:var(--ink)}
+#time{font:800 4.4rem/.84 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.035em;cursor:pointer}
+#date{font:500 1.4rem/1.1 var(--serif)}
+#dayinfo{font-size:.8rem;margin-top:.3rem}
+#status:not(:empty):before{content:" · "}
+#status.demo{color:var(--acc)}
+#status.demo:before{content:""}
+#status.demo{display:block;margin-top:.15rem}
+.otd{justify-self:end;max-width:33rem;text-align:right}
+.otd p{font:italic 400 1.04rem/1.3 var(--serif);margin-top:.15rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .6s}
+[data-o=p] .head,[data-o=n] .head{grid-template-columns:auto minmax(0,1fr)}
+[data-o=p] .otd,[data-o=n] .otd{grid-column:1/-1;justify-self:start;text-align:left;max-width:none;margin-top:.5rem}
+[data-o=n] #time{font-size:3.4rem}
+</style>
+<header class="head">
+  <div id="time" title="Tap to dim or undim">--:--</div>
+  <div><div id="date">&nbsp;</div><div id="dayinfo" class="mute"><span id="di">&nbsp;</span><span id="status"></span></div></div>
+  <div class="otd"><span class="k">On this day</span><p id="otd" class="mute">Loading…</p></div>
+</header>
+
+<style>
+.pic{grid-area:pic;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:0}
+[data-o=n] .pic{height:78vw}
+.frame{position:relative;overflow:hidden;background:#000;display:block}
+.frame img{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;transition:opacity 1.2s}
+.frame .bg{object-fit:cover;filter:blur(28px) brightness(.45);transform:scale(1.15)}
+.frame .fg{object-fit:contain}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:1rem;padding-top:.55rem}
+.cap>*{grid-column:1}
+.cap h3{font:500 1.3rem/1.2 var(--serif);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:.1rem 0}
+.cap p{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap .dots{grid-column:2;grid-row:1/span 3;display:flex;gap:.3rem;padding-top:.35rem}
+.dots i{width:1.2rem;height:3px;background:#3a3733}
+.dots i.on{background:var(--acc)}
+</style>
+<section class="pic" aria-label="Picture of the moment">
+  <a class="frame" id="picLink" href="https://apod.nasa.gov/" target="_blank" rel="noopener"><img class="bg" id="picBg" alt=""><img class="fg" id="picImg" alt=""></a>
+  <div class="cap"><span class="k" id="picKick">Picture of the moment</span><h3 id="picTitle">Loading pictures…</h3><p class="mute" id="picCredit">&nbsp;</p><div class="dots" id="picDots"></div></div>
+</section>
+
+<style>
+.news{grid-area:news}.deep{grid-area:deep}
+.news,.deep{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+[data-o=n] .news,[data-o=n] .deep{overflow:visible}
+.list{list-style:none;margin-bottom:.85rem}
+.list li{padding:.42rem 0;border-bottom:1px solid var(--rule)}
+.list li:first-child{padding-top:0}
+.list a{display:block}
+.hl{font:500 1.02rem/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lead .hl{font-size:1.28rem;line-height:1.18;-webkit-line-clamp:3}
+.meta{font-size:.72rem;color:var(--mute);margin-top:.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.num{color:var(--acc);font:800 .85rem var(--sans);margin-right:.4rem}
+.empty{font-size:.85rem;color:var(--mute)}
+.list a:focus-visible,.tfa:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<section class="news" aria-label="News">
+  <div class="sec"><h2>The Guardian <small>front page</small></h2>
+  <ul class="list" id="gu" data-min="3"><li class="empty">Loading…</li></ul></div>
+  <div class="sec"><h2>Around the world <small>Wikipedia, in the news</small></h2>
+  <ul class="list" id="itn" data-min="1"><li class="empty">Loading…</li></ul></div>
+  <div class="sec"><h2>Hacker News <small>front page</small></h2>
+  <ul class="list" id="hn" data-min="2"><li class="empty">Loading…</li></ul></div>
+</section>
+
+<style>
+.tfa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;margin-bottom:.85rem}
+.tfa img{width:5.4rem;height:5.4rem;object-fit:cover;background:#222}
+.tfa img:not([src]){display:none}
+.tfa h3{font:600 1.22rem/1.15 var(--serif);margin-bottom:.3rem}
+.tfa p{font:400 .92rem/1.35 var(--serif);color:#cfc9bf;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.mix{display:grid!important;grid-template-columns:2.6rem minmax(0,1fr);gap:.65rem;align-items:center}
+.mix img{width:2.6rem;height:2.6rem;object-fit:cover;background:#2a2622}
+.mix .hl{-webkit-line-clamp:1}
+.off{display:none!important}
+</style>
+<section class="deep" aria-label="Rabbit holes">
+  <div class="sec"><h2>Today's featured article <small>Wikipedia</small></h2>
+  <a class="tfa" id="tfa" href="https://en.wikipedia.org/" target="_blank" rel="noopener"><div><h3 id="tfaT">Loading…</h3><p id="tfaX"></p></div><img id="tfaI" alt=""></a></div>
+  <div class="sec"><h2>Most read <small>Wikipedia, yesterday</small></h2>
+  <ul class="list" id="mr" data-min="2"></ul></div>
+  <div class="sec" id="mxS"><h2>Mixes to try <small id="mxTag">Mixcloud</small></h2>
+  <ul class="list" id="mx" data-min="1"></ul></div>
+</section>
+
+<style>
+.play{grid-area:play}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+[data-o=p] .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-o=n] .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tile{display:flex;background:#1b1917;border:1px solid var(--rule);min-height:2.95rem;transition:background .3s}
+.tile a{flex:1 1 auto;padding:.4rem .45rem;display:flex;flex-direction:column;justify-content:center}
+.tile b{font:700 .84rem/1.15 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{font-size:.66rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile button{flex:none;width:2.3rem;border:0;border-left:1px solid var(--rule);background:none;color:var(--mute);font:800 .66rem var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;cursor:pointer}
+.tile button i{width:1.05rem;height:1.05rem;border:2px solid currentColor;border-radius:50%}
+.tile.done{background:#26160f;border-color:#5b2a1b}
+.tile.done b{color:var(--mute)}
+.tile.done button{color:var(--acc)}
+.tile.done button i{background:var(--acc);box-shadow:inset 0 0 0 2px #26160f}
+.tile a:focus-visible,.tile button:focus-visible,.wl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<section class="play" aria-label="Daily challenges">
+  <h2>Daily challenges <small id="playCount">&nbsp;</small></h2>
+  <div class="tiles" id="tiles"></div>
+</section>
+
+<style>
+.wand{grid-area:wand;display:flex;align-items:baseline;border-top:1px solid var(--rule);padding-top:.2rem;font-size:.82rem}
+.wand>.k{color:var(--ink);font-size:.82rem;margin-right:1.1rem;flex:none}
+.wl{display:flex;flex-wrap:wrap;flex:1 1 auto;column-gap:1.1rem}
+.wl a{font-weight:700;padding:.4rem 0;white-space:nowrap}
+.wl a:after{content:"\2009\2197";color:var(--acc)}
+[data-o=n] .wand{flex-wrap:wrap}
+</style>
+<footer class="wand"><span class="k">Wander</span><nav class="wl" id="wl"></nav></footer>
+
+</main>
+
+<script>
+(() => {
+/* Settings you may want to change */
+const CFG = {
+  guardianKey: 'test',          // free personal key: open-platform.theguardian.com/access
+  nasaKey: 'DEMO_KEY',          // free personal key: api.nasa.gov
+  artTerms: ['landscape','seascape','Turner','Constable','Whistler','nocturne','Monet','river','coast','storm','mist','moonlight'],
+  mixTags: ['ambient','progressive-house','trance','chillout'],
+  dimFrom: 23, dimTo: 7,        // dims the screen between these hours; tap the time to override
+  slideMins: 5                  // minutes per picture
+};
+const GAMES = [
+  ['maptap','MapTap','Five places on a globe','https://maptap.gg/'],
+  ['timeguessr','TimeGuessr','Where and when was it?','https://timeguessr.com/'],
+  ['worldle','Worldle','Country from its outline','https://worldle.teuteuf.fr/'],
+  ['globle','Globle','Hot and cold countries','https://globle-game.com/'],
+  ['travle','Travle','Route between two countries','https://travle.earth/'],
+  ['wheretaken','WhereTaken','Country from a photo','https://wheretaken.teuteuf.fr/'],
+  ['tradle','Tradle','Country from its exports','https://oec.world/en/games/tradle'],
+  ['chronophoto','Chronophoto','Guess the year','https://www.chronophoto.app/'],
+  ['openguessr','OpenGuessr','Dropped into Street View','https://openguessr.com/'],
+  ['cityguesser','City Guesser','Walk a city, then pin it','https://virtualvacation.us/guess'],
+  ['bandle','Bandle','Song from its instruments','https://bandle.app/'],
+  ['framed','Framed','Film from six frames','https://framed.wtf/']
+];
+const WANDER = [
+  ['Radio Garden','https://radio.garden/'],
+  ['WindowSwap','https://www.window-swap.com/'],
+  ['Random Street View','https://www.mapcrunch.com/'],
+  ['Atlas Obscura','https://www.atlasobscura.com/random'],
+  ['Random Wikipedia','https://en.wikipedia.org/wiki/Special:Random'],
+  ['Neal.fun','https://neal.fun/'],
+  ['Longreads','https://longreads.com/'],
+  ['Public Domain Review','https://publicdomainreview.org/']
+];
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const p2 = n => String(n).padStart(2, '0');
+const hm = d => p2(d.getHours()) + ':' + p2(d.getMinutes());
+const dkey = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate());
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MIN = 60000;
+const empty = m => `<li class="empty">${esc(m)}</li>`;
+const link = (href, inner, cls) => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>`;
+const text = html => (new DOMParser().parseFromString(html || '', 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
+const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+const dur = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h}h ${p2(m)}m` : `${m} min`; };
+const ago = d => { const m = Math.round((Date.now() - d) / MIN); if (m < 60) return Math.max(1, m) + 'm ago'; const h = Math.round(m / 60); return h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago'; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const LS = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let framed = false; try { framed = self !== top; } catch (e) { framed = true; }
+let demo = false;
+const S = { pics: {}, art: [], ok: 0, fails: 0 };
+
+function getJSON(url, ms = 15000) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+  return fetch(url, { signal: c.signal, cache: 'no-store' })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .finally(() => clearTimeout(t));
+}
+
+/* ---------- Loaders ---------- */
+async function loadWiki() {
+  if (demo) return;
+  const u = d => `https://en.wikipedia.org/api/rest_v1/feed/featured/${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`;
+  const d = new Date(); let j;
+  try { j = await getJSON(u(d)); } catch (e) { d.setDate(d.getDate() - 1); j = await getJSON(u(d)); }
+  S.wiki = j;
+  const im = j.image;
+  if (im) {
+    const src = (im.thumbnail && im.thumbnail.source) || (im.image && im.image.source);
+    if (src) S.pics.potd = {
+      src: src.replace(/\/\d+px-/, '/1280px-'), fallback: src,
+      kick: 'Picture of the day · Wikimedia Commons',
+      title: text(im.description && (im.description.html || im.description.text)) || (im.title || '').replace(/^File:|\.\w+$/g, ''),
+      credit: text(im.artist && (im.artist.html || im.artist.text)),
+      link: im.file_page || 'https://commons.wikimedia.org/'
+    };
+  }
+  renderWiki(); firstPic();
+}
+async function loadGu() {
+  if (demo) return;
+  const b = 'https://content.guardianapis.com/', k = encodeURIComponent(CFG.guardianKey);
+  let items = [];
+  try { const j = await getJSON(`${b}uk?show-editors-picks=true&api-key=${k}`); items = (j.response && j.response.editorsPicks) || []; } catch (e) {}
+  if (!items.length) { const j = await getJSON(`${b}search?order-by=newest&page-size=10&section=${encodeURIComponent('uk-news|world|politics|business|science|environment|culture')}&api-key=${k}`); items = j.response.results || []; }
+  S.gu = items.slice(0, 8); renderGu();
+}
+async function loadHn() {
+  if (demo) return;
+  const j = await getJSON('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30');
+  const now = Date.now() / 1000, rank = h => (h.points - 1) / Math.pow((now - h.created_at_i) / 3600 + 2, 1.8);
+  S.hn = (j.hits || []).filter(h => h.title).sort((a, b) => rank(b) - rank(a)).slice(0, 8); renderHn();
+}
+async function loadApod() {
+  if (demo) return;
+  const j = await getJSON(`https://api.nasa.gov/planetary/apod?api_key=${encodeURIComponent(CFG.nasaKey)}&thumbs=true`);
+  const src = j.media_type === 'image' ? j.url : j.thumbnail_url;
+  if (!src) return;
+  const dt = (j.date || '').replace(/-/g, '').slice(2);
+  S.pics.apod = { src, kick: 'Astronomy Picture of the Day · NASA', title: j.title,
+    credit: j.copyright ? '© ' + j.copyright.replace(/\s+/g, ' ').trim() : 'NASA',
+    link: dt ? `https://apod.nasa.gov/apod/ap${dt}.html` : 'https://apod.nasa.gov/' };
+  firstPic();
+}
+async function loadArt() {
+  if (demo) return;
+  const j = await getJSON(`https://api.artic.edu/api/v1/artworks/search?q=${encodeURIComponent(pick(CFG.artTerms))}&query[term][is_public_domain]=true&limit=40&fields=id,title,artist_title,date_display,image_id,artwork_type_title`);
+  const iiif = (j.config && j.config.iiif_url) || 'https://www.artic.edu/iiif/2';
+  S.art = (j.data || []).filter(a => a.image_id && /painting|drawing|print|photograph|watercolor/i.test(a.artwork_type_title || 'painting')).map(a => ({
+    src: `${iiif}/${a.image_id}/full/1686,/0/default.jpg`, fallback: `${iiif}/${a.image_id}/full/843,/0/default.jpg`,
+    kick: 'From the collection · Art Institute of Chicago', title: a.title,
+    credit: [a.artist_title, a.date_display].filter(Boolean).join(', '), link: `https://www.artic.edu/artworks/${a.id}` }));
+  if (!S.pics.art && S.art.length) nextArt();
+  firstPic();
+}
+async function loadMix() {
+  if (demo) return;
+  const tag = pick(CFG.mixTags);
+  const j = await getJSON(`https://api.mixcloud.com/discover/${tag}/popular/?limit=20&offset=${Math.floor(Math.random() * 4) * 20}`);
+  const items = shuffle((j.data || []).filter(m => m.audio_length >= 2700)).slice(0, 4);
+  if (items.length) { S.mix = { tag, items }; renderMix(); }
+}
+
+/* ---------- Pictures ---------- */
+const ORDER = ['apod', 'art', 'potd'];
+let picI = -1, cur = null, artShown = false;
+function nextArt() { if (S.art.length) S.pics.art = S.art.splice(Math.floor(Math.random() * S.art.length), 1)[0]; else if (!demo) safe(loadArt); }
+function firstPic() { if (!cur) nextPic(); }
+function nextPic() {
+  for (let n = 0; n < ORDER.length; n++) {
+    picI = (picI + 1) % ORDER.length;
+    const k = ORDER[picI];
+    if (!S.pics[k]) continue;
+    if (k === 'art') { if (artShown) nextArt(); artShown = true; }
+    return showPic(k);
+  }
+}
+function showPic(k) {
+  const p = S.pics[k]; if (!p) return;
+  cur = k;
+  const img = new Image();
+  img.onload = () => {
+    const fg = $('picImg'), bg = $('picBg');
+    fg.style.opacity = bg.style.opacity = 0;
+    setTimeout(() => {
+      fg.src = bg.src = img.src; fg.alt = p.title || '';
+      $('picLink').href = p.link; $('picKick').textContent = p.kick;
+      $('picTitle').textContent = p.title || ''; $('picCredit').textContent = p.credit || ' ';
+      $('picDots').innerHTML = ORDER.filter(x => S.pics[x]).map(x => `<i class="${x === k ? 'on' : ''}"></i>`).join('');
+      fg.style.opacity = bg.style.opacity = 1;
+    }, 700);
+  };
+  img.onerror = () => {
+    if (p.fallback && !img.dataset.fb) { img.dataset.fb = 1; img.src = p.fallback; return; }
+    delete S.pics[k]; cur = null; nextPic();
+  };
+  if (!$('picImg').getAttribute('src')) $('picTitle').textContent = 'Loading pictures…';
+  img.src = p.src;
+}
+
+/* ---------- Renderers ---------- */
+function renderWiki() {
+  const j = S.wiki; if (!j) return;
+  const t = j.tfa;
+  if (t) {
+    $('tfa').href = (t.content_urls && t.content_urls.desktop.page) || 'https://en.wikipedia.org/';
+    $('tfaT').textContent = (t.titles && t.titles.normalized) || t.title || '';
+    $('tfaX').textContent = t.extract || '';
+    const im = $('tfaI'); if (t.thumbnail) im.src = t.thumbnail.source; else im.removeAttribute('src');
+  }
+  $('itn').innerHTML = (j.news || []).slice(0, 5).map(n => {
+    const l = (n.links || [])[0];
+    const href = l && l.content_urls ? l.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/Portal:Current_events';
+    return `<li>${link(href, `<span class="hl">${esc(text(n.story))}</span>`)}</li>`;
+  }).join('') || empty('No stories in the feed today.');
+  const mr = ((j.mostread && j.mostread.articles) || []).filter(a => !/^(Special:|Main_Page)/.test(a.title || '')).slice(0, 8);
+  $('mr').innerHTML = mr.map((a, i) => `<li>${link(a.content_urls ? a.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(a.title),
+    `<span class="hl"><span class="num">${i + 1}</span>${esc((a.titles && a.titles.normalized) || a.title)}</span><div class="meta">${esc(a.description || 'Wikipedia')}${a.views ? ' · ' + fmtN(a.views) + ' views' : ''}</div>`)}</li>`).join('') || empty('No list yet today.');
+  S.otd = shuffle((j.onthisday || []).filter(o => o.text));
+  otdI = 0; rotOtd();
+  relayout();
+}
+function renderGu() {
+  $('gu').innerHTML = S.gu.map((a, i) => `<li class="${i ? '' : 'lead'}">${link(a.webUrl,
+    `<span class="hl">${esc(a.webTitle)}</span><div class="meta">${esc(a.sectionName || '')}${a.webPublicationDate ? ' · ' + ago(new Date(a.webPublicationDate)) : ''}</div>`)}</li>`).join('') || empty('No stories right now.');
+  relayout();
+}
+function renderHn() {
+  $('hn').innerHTML = S.hn.map(h => `<li>${link(h.url || 'https://news.ycombinator.com/item?id=' + h.objectID,
+    `<span class="hl">${esc(h.title)}</span><div class="meta">${h.points} points · ${h.num_comments || 0} comments${h.url ? ' · ' + esc(host(h.url)) : ''}</div>`)}</li>`).join('');
+  relayout();
+}
+function renderMix() {
+  $('mxTag').textContent = 'Mixcloud · ' + S.mix.tag.replace(/-/g, ' ');
+  $('mx').innerHTML = S.mix.items.map(m => {
+    const pic = m.pictures && (m.pictures.medium || m.pictures.thumbnail);
+    return `<li>${link(m.url, `${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : '<img alt="">'}<div><span class="hl">${esc(m.name)}</span><div class="meta">${esc((m.user && m.user.name) || '')} · ${dur(m.audio_length)}</div></div>`, 'mix')}</li>`;
+  }).join('');
+  $('mxS').classList.remove('off');
+  relayout();
+}
+function hideMix() { if (!S.mix) { $('mxS').classList.add('off'); relayout(); } }
+
+let otdI = 0;
+function rotOtd() {
+  if (!S.otd || !S.otd.length) return;
+  const o = S.otd[otdI++ % S.otd.length], p = $('otd');
+  p.style.opacity = 0;
+  setTimeout(() => { p.textContent = `${o.year} · ${o.text}`; p.className = ''; p.style.opacity = 1; }, 500);
+}
+
+/* Fit each column to the screen: first drop the last items from the fullest lists, then whole sections from the bottom */
+function relayout() {
+  if (document.documentElement.getAttribute('data-o') === 'n') return;
+  document.querySelectorAll('.news,.deep').forEach(col => {
+    col.querySelectorAll('[hidden]').forEach(el => { el.hidden = false; });
+    const over = () => col.scrollHeight > col.clientHeight + 2;
+    for (let g = 0; g < 60 && over(); g++) {
+      let best = null, bn = 0;
+      col.querySelectorAll('.sec:not(.off) .list[data-min]').forEach(l => {
+        const n = l.querySelectorAll('li:not([hidden])').length;
+        if (n > +l.dataset.min && n > bn) { best = l; bn = n; }
+      });
+      if (!best) break;
+      const v = best.querySelectorAll('li:not([hidden])'); v[v.length - 1].hidden = true;
+    }
+    const secs = [...col.querySelectorAll('.sec:not(.off)')];
+    while (over() && secs.length > 1) secs.pop().hidden = true;
+  });
+}
+let rt; const later = () => { clearTimeout(rt); rt = setTimeout(relayout, 120); };
+addEventListener('resize', later);
+if (window.ResizeObserver) { const ro = new ResizeObserver(later); document.querySelectorAll('.news,.deep').forEach(c => ro.observe(c)); }
+if (document.fonts) document.fonts.ready.then(relayout);
+
+/* ---------- Challenges ---------- */
+let done = LS.get('desk.done', {});
+function streak(id) {
+  const set = new Set(done[id] || []), d = new Date();
+  if (!set.has(dkey(d))) d.setDate(d.getDate() - 1);
+  let n = 0; while (set.has(dkey(d))) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function renderTiles() {
+  const today = dkey(new Date()); let c = 0;
+  $('tiles').innerHTML = GAMES.map(([id, name, sub, url]) => {
+    const on = (done[id] || []).includes(today), s = streak(id); if (on) c++;
+    return `<div class="tile${on ? ' done' : ''}">${link(url, `<b>${esc(name)}</b><span>${esc(sub)}</span>`)}<button type="button" data-id="${id}" aria-pressed="${on}" aria-label="${esc(name)} done today" title="${s > 1 ? s + '-day streak' : 'Mark done'}"><i></i>${s > 1 ? s + 'd' : ''}</button></div>`;
+  }).join('');
+  $('playCount').textContent = `${c} of ${GAMES.length} done today`;
+}
+$('tiles').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const id = b.dataset.id, today = dkey(new Date()), arr = done[id] || [], i = arr.indexOf(today);
+  if (i >= 0) arr.splice(i, 1); else arr.push(today);
+  done[id] = arr.slice(-400); LS.set('desk.done', done); renderTiles();
+});
+
+/* ---------- Clock and dimming ---------- */
+function isoWeek(d) {
+  const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+  t.setUTCDate(t.getUTCDate() + 4 - day);
+  return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 864e5 + 1) / 7);
+}
+let lastDay = dkey(new Date()), lastAuto = null, flip = false;
+function applyDim(n) {
+  const x = n.getHours() + n.getMinutes() / 60, a = CFG.dimFrom > CFG.dimTo ? (x >= CFG.dimFrom || x < CFG.dimTo) : (x >= CFG.dimFrom && x < CFG.dimTo);
+  if (a !== lastAuto) { lastAuto = a; flip = false; }
+  document.documentElement.classList.toggle('dim', a !== flip);
+}
+function tick() {
+  const n = new Date(), y = n.getFullYear();
+  $('time').textContent = hm(n);
+  $('date').textContent = `${DAYS[n.getDay()]} ${n.getDate()} ${MONTHS[n.getMonth()]} ${y}`;
+  const doy = Math.round((Date.UTC(y, n.getMonth(), n.getDate()) - Date.UTC(y, 0, 1)) / 864e5) + 1;
+  const len = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
+  $('di').textContent = `Week ${isoWeek(n)} · day ${doy} · ${len - doy} days left in ${y}`;
+  applyDim(n);
+  if (dkey(n) !== lastDay) { lastDay = dkey(n); renderTiles(); safe(loadWiki); }
+}
+$('time').addEventListener('click', () => { flip = !flip; applyDim(new Date()); });
+
+/* ---------- Scheduling ---------- */
+function status() { const e = $('status'); e.className = demo ? 'demo' : ''; e.textContent = demo ? 'Sample content for this preview. Live feeds load once the page is hosted.' : 'updated ' + hm(new Date()); }
+function safe(fn, onFail) {
+  return Promise.resolve().then(fn).then(() => { if (!demo) { S.ok++; status(); } })
+    .catch(e => { console.warn(fn.name, e); S.fails++; if (onFail) onFail(); if (framed && !S.ok && S.fails >= 3 && !demo) startDemo(); });
+}
+const failMsg = (id, name) => () => { if (!demo && /Loading/.test($(id).textContent)) $(id).innerHTML = empty(`Couldn't reach ${name}. Trying again shortly.`); };
+
+$('wl').innerHTML = WANDER.map(([n, u]) => link(u, esc(n))).join('');
+renderTiles(); tick();
+if (location.hash === '#demo') startDemo();
+else {
+  safe(loadWiki, () => { failMsg('itn', 'Wikipedia')(); if (!S.wiki) { $('tfaT').textContent = 'Couldn\u2019t reach Wikipedia'; $('otd').textContent = 'Trying again shortly.'; } }); safe(loadGu, failMsg('gu', 'The Guardian')); safe(loadHn, failMsg('hn', 'Hacker News'));
+  safe(loadApod); safe(loadArt); safe(loadMix, hideMix);
+}
+setInterval(tick, 5000);
+setInterval(rotOtd, 45000);
+setInterval(nextPic, CFG.slideMins * MIN);
+setInterval(() => safe(loadGu), 10 * MIN);
+setInterval(() => safe(loadHn), 10 * MIN);
+setInterval(() => safe(loadWiki), 30 * MIN);
+setInterval(() => safe(loadArt), 60 * MIN);
+setInterval(() => safe(loadMix), 120 * MIN);
+setInterval(() => safe(loadApod), 180 * MIN);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); safe(loadGu); safe(loadHn); } });
+if (!framed) setTimeout(() => location.reload(), 360 * MIN);   // a fresh start every six hours keeps an always-on tab healthy
+
+/* ---------- Sample content, used only in a preview that can't reach the feeds ---------- */
+function art(kind) {
+  let s = 11; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  let body;
+  if (kind === 'sky') {
+    let st = ''; for (let i = 0; i < 260; i++) st += `<circle cx="${(r() * 1200) | 0}" cy="${(r() * 800) | 0}" r="${(r() * 1.7 + .3).toFixed(2)}" fill="#fff" opacity="${(r() * .7 + .3).toFixed(2)}"/>`;
+    body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><radialGradient id="a" cx="55%" cy="45%" r="60%"><stop offset="0" stop-color="#d81b60"/><stop offset=".35" stop-color="#7a1f55"/><stop offset=".7" stop-color="#1f1235"/><stop offset="1" stop-color="#05040a"/></radialGradient><filter id="b"><feGaussianBlur stdDeviation="42"/></filter></defs><rect width="1200" height="800" fill="#05040a"/><ellipse cx="640" cy="390" rx="380" ry="250" fill="url(#a)" filter="url(#b)"/><ellipse cx="560" cy="430" rx="170" ry="110" fill="#ff8a65" opacity=".35" filter="url(#b)"/>${st}</svg>`;
+  } else if (kind === 'land') {
+    body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900"><defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4a5a"/><stop offset=".45" stop-color="#c9a56b"/><stop offset=".62" stop-color="#eadbb0"/><stop offset="1" stop-color="#6d6a55"/></linearGradient><filter id="m"><feGaussianBlur stdDeviation="20"/></filter></defs><rect width="1200" height="900" fill="url(#s)"/><circle cx="790" cy="470" r="75" fill="#fff4d2" filter="url(#m)"/><path d="M0 560C200 500 380 540 560 520S900 480 1200 530V900H0Z" fill="#5f6650" opacity=".85"/><rect y="535" width="1200" height="80" fill="#f1e6c6" opacity=".4" filter="url(#m)"/><path d="M0 650C260 610 520 670 760 630S1050 610 1200 650V900H0Z" fill="#3f4636"/><path d="M0 770C300 730 600 800 1200 750V900H0Z" fill="#2a2e24"/></svg>`;
+  } else if (kind === 'coast') {
+    body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fb7c9"/><stop offset="1" stop-color="#ebe3d0"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f8798"/><stop offset="1" stop-color="#2f4a57"/></linearGradient></defs><rect width="1200" height="800" fill="url(#k)"/><rect y="430" width="1200" height="370" fill="url(#w)"/><path d="M640 430L700 180L860 150L1200 170V800H760Z" fill="#f1eee6"/><path d="M700 180L860 150L1200 170V235L860 210Z" fill="#6f8a4e"/><path d="M640 430L760 800H1200V560Z" fill="#d9d3c4" opacity=".55"/><path d="M0 600Q300 580 640 610T1200 600" stroke="#fff" stroke-width="3" fill="none" opacity=".5"/></svg>`;
+  } else {
+    body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="${kind}"/><circle cx="5" cy="5" r="2.4" fill="#121110" opacity=".55"/></svg>`;
+  }
+  return 'data:image/svg+xml,' + encodeURIComponent(body);
+}
+function startDemo() {
+  demo = true;
+  const ago = m => new Date(Date.now() - m * MIN).toISOString();
+  S.pics = {
+    apod: { src: art('sky'), kick: 'Astronomy Picture of the Day · NASA', title: 'The Heart Nebula in hydrogen light', credit: 'Sample image', link: 'https://apod.nasa.gov/' },
+    art: { src: art('land'), kick: 'From the collection · Art Institute of Chicago', title: 'Evening mist over the Levels', credit: 'Sample artwork, 1834', link: 'https://www.artic.edu/' },
+    potd: { src: art('coast'), kick: 'Picture of the day · Wikimedia Commons', title: 'Chalk cliffs at low tide, early morning', credit: 'Sample photograph', link: 'https://commons.wikimedia.org/' }
+  };
+  S.art = [];
+  S.gu = [
+    ['Storm warnings issued for western coasts as gales expected overnight', 'UK news', 35],
+    ['Restored medieval world map goes on display after decade-long project', 'Culture', 80],
+    ['Central banks signal a slower path for rate cuts into the new year', 'Business', 120],
+    ['Deep-sea survey finds dozens of species new to science', 'Science', 170],
+    ['Ministers face questions over rail upgrade timetable', 'Politics', 210],
+    ['The quiet revival of the British seaside lido', 'Life and style', 260],
+    ['Ancient footprints push back the date of a lost coastline', 'Science', 300]
+  ].map(([t, s, m]) => ({ webTitle: t, sectionName: s, webPublicationDate: ago(m), webUrl: 'https://www.theguardian.com/uk' }));
+  S.hn = [
+    ['Show HN: A tiny e-ink weather station that runs for a year on one charge', 412, 188, 'https://example.com/a'],
+    ['How the 1950s Ordnance Survey drew contour lines by hand', 365, 97, 'https://example.com/b'],
+    ['A visual history of the shipping container', 298, 140, 'https://example.com/c'],
+    ['Why lighthouses switched from Fresnel lenses to LEDs', 251, 76, 'https://example.com/d'],
+    ['Reverse-engineering a 1980s synthesiser ROM', 230, 64, 'https://example.com/e']
+  ].map(([title, points, num_comments, url]) => ({ title, points, num_comments, url }));
+  S.wiki = {
+    tfa: { titles: { normalized: 'Mary Celeste' }, extract: 'The Mary Celeste was an American merchant brigantine found drifting and deserted in the Atlantic off the Azores in December 1872. Her crew and passengers were never seen again, and the ship became one of the great maritime mysteries.', content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Mary_Celeste' } } },
+    news: [
+      { story: 'Astronomers report the most distant galaxy yet confirmed by spectroscopy.' },
+      { story: 'A record-breaking cold spell grips northern Scandinavia.' },
+      { story: 'Restoration of a Gothic cathedral spire is completed after six years.' }
+    ],
+    mostread: { articles: [
+      ['Geminids', 'Annual December meteor shower', 412000], ['Winter solstice', 'Astronomical event', 288000], ['Mary Celeste', 'Ship found abandoned in 1872', 241000],
+      ['Advent', 'Christian liturgical season', 205000], ['Aurora', 'Natural light display in the sky', 187000], ['The Observer', 'British Sunday newspaper', 120000]
+    ].map(([t, d, v]) => ({ title: t, titles: { normalized: t }, description: d, views: v, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')) } } })) },
+    onthisday: [
+      { year: 1872, text: 'The Mary Celeste is found drifting and deserted in the Atlantic Ocean.' },
+      { year: 1791, text: 'The Observer, the world’s first Sunday newspaper, is published for the first time.' },
+      { year: 1674, text: 'Jacques Marquette founds a mission on the shores of Lake Michigan, on the site of present-day Chicago.' }
+    ]
+  };
+  S.mix = { tag: 'ambient', items: [
+    ['Slow Mornings, vol. 8', 'low light mixes', 3377, '#6d5a8a'], ['Blue Hour: an ambient journey', 'Northern Drift', 5420, '#3f6c7a'], ['Progressive sunset session', 'Coastline Radio', 7260, '#b0643c']
+  ].map(([name, user, len, c]) => ({ name, user: { name: user }, audio_length: len, url: 'https://www.mixcloud.com/', pictures: { medium: art(c) } })) };
+  renderWiki(); renderGu(); renderHn(); renderMix(); status();
+  cur = null; picI = -1; nextPic();
+}
+})();
+</script>
+</body>
+</html>
