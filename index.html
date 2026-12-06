@@ -15,10 +15,10 @@
 <script>(function(){function f(){var w=innerWidth,h=innerHeight,r=document.documentElement,m,s;if(w<700){m='n';s=15/16}else if(h>w){m='p';s=Math.min(w/820,h/1180)}else{m='l';s=Math.min(w/1180,h/820)}r.setAttribute('data-o',m);r.style.fontSize=Math.max(11,16*s)+'px'}f();addEventListener('resize',f)})()</script>
 <style>
 /* VOICE: a quiet broadsheet for one desk, curious rather than urgent
-   IDEA: the front page of a private paper that never stops printing
+   IDEA: the front page of a private paper of good news, odd places and new words
    PICTURE: one large plate (sky, painting or photograph of the moment) set like a lead image
-   COLOUR and TYPE: ink-black ground, warm paper-white type, vermilion for marks; Newsreader headlines, Schibsted Grotesk furniture
-   LAYOUT: masthead over a double rule, three columns under heavy section rules, challenges and wander links below */
+   COLOUR and TYPE: ink-black ground, warm paper-white type, vermilion for marks; Newsreader for reading, Schibsted Grotesk for furniture
+   LAYOUT: masthead over a double rule, three columns under heavy section rules, a full-width games rack, wander links */
 :root{--bg:#121110;--ink:#f2ede4;--mute:#9a948a;--rule:#2c2a27;--acc:#ff5a36;--serif:Newsreader,Georgia,"Times New Roman",serif;--sans:"Schibsted Grotesk","Helvetica Neue",Helvetica,Arial,sans-serif;color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;min-width:0}
 html,body{background:var(--bg);color:var(--ink)}
@@ -29,8 +29,8 @@ h2{font:800 .92rem/1.2 var(--sans);border-top:3px solid var(--ink);padding-top:.
 h2 small{font-weight:500;font-size:.74rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mute{color:var(--mute)}
 .k{font:700 .76rem/1.2 var(--sans);color:var(--acc)}
-#app{display:grid;height:100vh;height:100dvh;padding:1rem 1.5rem .6rem;gap:1rem 1.6rem;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) minmax(0,.95fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head head head" "pic news deep" "play news deep" "wand wand wand";transition:opacity 2s}
-[data-o=p] #app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,.62fr) minmax(0,1fr) auto auto;grid-template-areas:"head head" "pic pic" "news deep" "play play" "wand wand"}
+#app{display:grid;height:100vh;height:100dvh;padding:1rem 1.5rem .6rem;gap:1rem 1.6rem;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.95fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head head head" "pic news words" "play play play" "wand wand wand";transition:opacity 2s}
+[data-o=p] #app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto minmax(0,.62fr) minmax(0,1fr) auto auto;grid-template-areas:"head head" "pic pic" "news words" "play play" "wand wand"}
 [data-o=n] #app{display:block;height:auto}
 [data-o=n] #app>*{margin-bottom:1.5rem}
 .dim #app{opacity:.3}
@@ -47,9 +47,8 @@ h2 small{font-weight:500;font-size:.74rem;color:var(--mute);white-space:nowrap;o
 #date{font:500 1.4rem/1.1 var(--serif)}
 #dayinfo{font-size:.8rem;margin-top:.3rem}
 #status:not(:empty):before{content:" · "}
-#status.demo{color:var(--acc)}
+#status.demo{display:block;color:var(--acc);margin-top:.15rem}
 #status.demo:before{content:""}
-#status.demo{display:block;margin-top:.15rem}
 .otd{justify-self:end;max-width:33rem;text-align:right}
 .otd p{font:italic 400 1.04rem/1.3 var(--serif);margin-top:.15rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;transition:opacity .6s}
 [data-o=p] .head,[data-o=n] .head{grid-template-columns:auto minmax(0,1fr)}
@@ -83,59 +82,82 @@ h2 small{font-weight:500;font-size:.74rem;color:var(--mute);white-space:nowrap;o
 </section>
 
 <style>
-.news{grid-area:news}.deep{grid-area:deep}
-.news,.deep{display:flex;flex-direction:column;overflow:hidden;min-height:0}
-[data-o=n] .news,[data-o=n] .deep{overflow:visible}
-.list{list-style:none;margin-bottom:.85rem}
+.news{grid-area:news}.words{grid-area:words}
+.news,.words{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+[data-o=n] .news,[data-o=n] .words{overflow:visible}
+.sec{margin-bottom:.85rem}
+.list{list-style:none}
 .list li{padding:.42rem 0;border-bottom:1px solid var(--rule)}
 .list li:first-child{padding-top:0}
 .list a{display:block}
+.list a.row{display:grid;grid-template-columns:3.6rem minmax(0,1fr);gap:.65rem;align-items:start}
+.row img{width:3.6rem;height:2.7rem;object-fit:cover;background:#2a2622;display:block}
 .hl{font:500 1.02rem/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.lead .hl{font-size:1.28rem;line-height:1.18;-webkit-line-clamp:3}
+.sum{font:400 .88rem/1.3 var(--serif);color:#cfc9bf;margin-top:.2rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .meta{font-size:.72rem;color:var(--mute);margin-top:.18rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.num{color:var(--acc);font:800 .85rem var(--sans);margin-right:.4rem}
 .empty{font-size:.85rem;color:var(--mute)}
-.list a:focus-visible,.tfa:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.list a:focus-visible,.wd:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
-<section class="news" aria-label="News">
-  <div class="sec"><h2>The Guardian <small>front page</small></h2>
-  <ul class="list" id="gu" data-min="3"><li class="empty">Loading…</li></ul></div>
-  <div class="sec"><h2>Around the world <small>Wikipedia, in the news</small></h2>
-  <ul class="list" id="itn" data-min="1"><li class="empty">Loading…</li></ul></div>
-  <div class="sec"><h2>Hacker News <small>front page</small></h2>
-  <ul class="list" id="hn" data-min="2"><li class="empty">Loading…</li></ul></div>
+<section class="news" aria-label="Good and odd news">
+  <div class="sec"><h2>Positive News <small>good news that matters</small></h2>
+  <ul class="list" id="pn" data-min="1"><li class="empty">Loading…</li></ul></div>
+  <div class="sec"><h2>Atlas Obscura <small>curious places and stories</small></h2>
+  <ul class="list" id="ao" data-min="1"><li class="empty">Loading…</li></ul></div>
+  <div class="sec"><h2>Not the Onion <small>real headlines, via Reddit</small></h2>
+  <ul class="list" id="nto" data-min="1"><li class="empty">Loading…</li></ul></div>
 </section>
 
 <style>
-.tfa{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.75rem;margin-bottom:.85rem}
-.tfa img{width:5.4rem;height:5.4rem;object-fit:cover;background:#222}
-.tfa img:not([src]){display:none}
-.tfa h3{font:600 1.22rem/1.15 var(--serif);margin-bottom:.3rem}
-.tfa p{font:400 .92rem/1.35 var(--serif);color:#cfc9bf;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.wd{display:block}
+.wd .w{display:flex;align-items:baseline;flex-wrap:wrap;column-gap:.6rem}
+#wdW{font:600 2rem/1.05 var(--serif);letter-spacing:-.01em}
+#wdP{font:italic 400 .95rem var(--serif);color:var(--mute)}
+#wdD{margin:.4rem 0 0 1.1rem;font:400 .95rem/1.32 var(--serif)}
+#wdD li{margin-bottom:.2rem}
+#wdD li span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wdD li::marker{color:var(--acc);font:700 .8rem var(--sans)}
+#wdN{font:italic 400 .84rem/1.3 var(--serif);color:var(--mute);margin-top:.35rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#wdN:empty{display:none}
+.es{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.8rem;align-items:start}
+#esW{font:600 1.55rem/1.1 var(--serif)}
+#esE{font:700 .86rem/1.3 var(--sans);color:var(--acc);margin-top:.15rem}
+#esX{grid-column:1/-1;font:italic 400 .98rem/1.3 var(--serif);margin-top:.4rem}
+#esT{grid-column:1/-1;font-size:.78rem;margin-top:.1rem}
+#esSay{grid-row:1/span 2;grid-column:2;width:2.75rem;height:2.75rem;border-radius:50%;border:1px solid #4a4540;background:#1b1917;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer}
+#esSay svg{width:1.3rem;height:1.3rem}
+#esSay:active,#esSay.on{border-color:var(--acc);color:var(--acc)}
+#esSay:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .mix{display:grid!important;grid-template-columns:2.6rem minmax(0,1fr);gap:.65rem;align-items:center}
 .mix img{width:2.6rem;height:2.6rem;object-fit:cover;background:#2a2622}
 .mix .hl{-webkit-line-clamp:1}
 .off{display:none!important}
 </style>
-<section class="deep" aria-label="Rabbit holes">
-  <div class="sec"><h2>Today's featured article <small>Wikipedia</small></h2>
-  <a class="tfa" id="tfa" href="https://en.wikipedia.org/" target="_blank" rel="noopener"><div><h3 id="tfaT">Loading…</h3><p id="tfaX"></p></div><img id="tfaI" alt=""></a></div>
-  <div class="sec"><h2>Most read <small>Wikipedia, yesterday</small></h2>
-  <ul class="list" id="mr" data-min="2"></ul></div>
+<section class="words" aria-label="Words and mixes">
+  <div class="sec"><h2>Word of the day <small>Wiktionary</small></h2>
+    <a class="wd" id="wd" href="https://en.wiktionary.org/wiki/Wiktionary:Word_of_the_day" target="_blank" rel="noopener">
+      <div class="w"><span id="wdW">Loading…</span><span id="wdP"></span></div>
+      <ol id="wdD"></ol><p id="wdN"></p>
+    </a></div>
+  <div class="sec" data-drop="1"><h2>Spanish word <small>beginner</small></h2>
+    <div class="es"><div><span id="esW" lang="es">&nbsp;</span><div id="esE">&nbsp;</div></div>
+      <button id="esSay" type="button" aria-label="Hear it in Spanish" title="Hear it in Spanish"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg></button>
+      <p id="esX" lang="es"></p><p id="esT" class="mute"></p></div></div>
   <div class="sec" id="mxS"><h2>Mixes to try <small id="mxTag">Mixcloud</small></h2>
   <ul class="list" id="mx" data-min="1"></ul></div>
 </section>
 
 <style>
 .play{grid-area:play}
-.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
-[data-o=p] .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem}
+[data-o=p] .tiles{grid-template-columns:repeat(5,minmax(0,1fr))}
+[data-o=p] .tile b{font-size:.8rem}
+[data-o=p] .tile button{width:2.1rem}
 [data-o=n] .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
 .tile{display:flex;background:#1b1917;border:1px solid var(--rule);min-height:2.95rem;transition:background .3s}
-.tile a{flex:1 1 auto;padding:.4rem .45rem;display:flex;flex-direction:column;justify-content:center}
-.tile b{font:700 .84rem/1.15 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile a{flex:1 1 auto;padding:.4rem .5rem;display:flex;flex-direction:column;justify-content:center}
+.tile b{font:700 .86rem/1.15 var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile span{font-size:.66rem;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tile button{flex:none;width:2.3rem;border:0;border-left:1px solid var(--rule);background:none;color:var(--mute);font:800 .66rem var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;cursor:pointer}
+.tile button{flex:none;width:2.4rem;border:0;border-left:1px solid var(--rule);background:none;color:var(--mute);font:800 .66rem var(--sans);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;cursor:pointer}
 .tile button i{width:1.05rem;height:1.05rem;border:2px solid currentColor;border-radius:50%}
 .tile.done{background:#26160f;border-color:#5b2a1b}
 .tile.done b{color:var(--mute)}
@@ -143,8 +165,8 @@ h2 small{font-weight:500;font-size:.74rem;color:var(--mute);white-space:nowrap;o
 .tile.done button i{background:var(--acc);box-shadow:inset 0 0 0 2px #26160f}
 .tile a:focus-visible,.tile button:focus-visible,.wl a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 </style>
-<section class="play" aria-label="Daily challenges">
-  <h2>Daily challenges <small id="playCount">&nbsp;</small></h2>
+<section class="play" aria-label="Daily games">
+  <h2>Daily games <small id="playCount">&nbsp;</small></h2>
   <div class="tiles" id="tiles"></div>
 </section>
 
@@ -164,26 +186,32 @@ h2 small{font-weight:500;font-size:.74rem;color:var(--mute);white-space:nowrap;o
 (() => {
 /* Settings you may want to change */
 const CFG = {
-  guardianKey: 'test',          // free personal key: open-platform.theguardian.com/access
   nasaKey: 'DEMO_KEY',          // free personal key: api.nasa.gov
   artTerms: ['landscape','seascape','Turner','Constable','Whistler','nocturne','Monet','river','coast','storm','mist','moonlight'],
   mixTags: ['ambient','progressive-house','trance','chillout'],
   dimFrom: 23, dimTo: 7,        // dims the screen between these hours; tap the time to override
-  slideMins: 5                  // minutes per picture
+  slideMins: 5,                 // minutes per picture
+  newsTurnMins: 4               // minutes before each news list moves on to its next story
 };
 const GAMES = [
   ['maptap','MapTap','Five places on a globe','https://maptap.gg/'],
   ['timeguessr','TimeGuessr','Where and when was it?','https://timeguessr.com/'],
-  ['worldle','Worldle','Country from its outline','https://worldle.teuteuf.fr/'],
-  ['globle','Globle','Hot and cold countries','https://globle-game.com/'],
-  ['travle','Travle','Route between two countries','https://travle.earth/'],
-  ['wheretaken','WhereTaken','Country from a photo','https://wheretaken.teuteuf.fr/'],
-  ['tradle','Tradle','Country from its exports','https://oec.world/en/games/tradle'],
   ['chronophoto','Chronophoto','Guess the year','https://www.chronophoto.app/'],
-  ['openguessr','OpenGuessr','Dropped into Street View','https://openguessr.com/'],
-  ['cityguesser','City Guesser','Walk a city, then pin it','https://virtualvacation.us/guess'],
-  ['bandle','Bandle','Song from its instruments','https://bandle.app/'],
-  ['framed','Framed','Film from six frames','https://framed.wtf/']
+  ['wordle','Wordle','Five letters, six tries','https://www.nytimes.com/games/wordle/index.html'],
+  ['connections','Connections','Sixteen words, four groups','https://www.nytimes.com/games/connections'],
+  ['strands','Strands','Themed word search','https://www.nytimes.com/games/strands'],
+  ['waffle','Waffle','Swap letters into place','https://wafflegame.net/daily'],
+  ['squaredle','Squaredle','Words in a letter grid','https://squaredle.app/'],
+  ['guardianquick','Guardian Quick','The quick crossword','https://www.theguardian.com/crosswords/series/quick'],
+  ['nytmini','NYT Mini','Five-by-five crossword','https://www.nytimes.com/crosswords/game/mini'],
+  ['minutecryptic','Minute Cryptic','One cryptic clue','https://www.minutecryptic.com/'],
+  ['nerdle','Nerdle','Wordle for sums','https://www.nerdlegame.com/'],
+  ['countle','Countle','Countdown numbers round','https://www.countle.org/'],
+  ['mathler','Mathler','Find the hidden equation','https://www.mathler.com/'],
+  ['cluesbysam','Clues by Sam','Innocent or criminal?','https://cluesbysam.com/'],
+  ['murdle','Murdle','Whodunnit by deduction','https://murdle.com/'],
+  ['bracketcity','Bracket City','Clues inside clues','https://www.theatlantic.com/games/bracket-city/'],
+  ['queens','Queens','Grid logic, LinkedIn sign-in','https://www.linkedin.com/games/queens/']
 ];
 const WANDER = [
   ['Radio Garden','https://radio.garden/'],
@@ -195,6 +223,187 @@ const WANDER = [
   ['Longreads','https://longreads.com/'],
   ['Public Domain Review','https://publicdomainreview.org/']
 ];
+/* Beginner Spanish, one a day: word | meaning | example | translation */
+const ES = `la casa|house|Mi casa está cerca del parque.|My house is near the park.
+el agua|water|¿Me das un vaso de agua?|Could you give me a glass of water?
+el pan|bread|Compro pan todas las mañanas.|I buy bread every morning.
+la mañana|morning|Corro por la mañana.|I run in the morning.
+la noche|night|Buenas noches, hasta mañana.|Good night, see you tomorrow.
+el día|day|Hoy es un buen día.|Today is a good day.
+la semana|week|Nos vemos la semana que viene.|See you next week.
+el tiempo|weather; time|Hace buen tiempo hoy.|The weather is nice today.
+llover|to rain|Va a llover esta tarde.|It's going to rain this afternoon.
+el sol|sun|Me gusta sentarme al sol.|I like sitting in the sun.
+la lluvia|rain|Me encanta el sonido de la lluvia.|I love the sound of the rain.
+la nieve|snow|Hay nieve en las montañas.|There's snow on the mountains.
+el frío|cold|¡Qué frío hace!|It's so cold!
+el calor|heat|En agosto hace mucho calor.|It's very hot in August.
+el café|coffee|Un café con leche, por favor.|A white coffee, please.
+el té|tea|¿Prefieres té o café?|Do you prefer tea or coffee?
+la leche|milk|No tomo leche.|I don't drink milk.
+el vino|wine|Pedimos una botella de vino tinto.|We ordered a bottle of red wine.
+la cerveza|beer|Una cerveza bien fría, por favor.|A nice cold beer, please.
+la cuenta|the bill|La cuenta, por favor.|The bill, please.
+el desayuno|breakfast|El desayuno está listo.|Breakfast is ready.
+la comida|food; lunch|La comida es a las dos.|Lunch is at two.
+la cena|dinner|Hacemos la cena juntos.|We make dinner together.
+el queso|cheese|Este queso es de La Mancha.|This cheese is from La Mancha.
+el pescado|fish (to eat)|Hoy cenamos pescado.|We're having fish for dinner tonight.
+la carne|meat|No como carne.|I don't eat meat.
+la verdura|vegetables|Compro verdura fresca en el mercado.|I buy fresh vegetables at the market.
+la manzana|apple|Como una manzana cada día.|I eat an apple every day.
+la sal|salt|¿Me pasas la sal?|Could you pass me the salt?
+el hielo|ice|Agua con hielo, por favor.|Water with ice, please.
+rico|delicious|¡Qué rico está esto!|This is delicious!
+el libro|book|Estoy leyendo un libro muy bueno.|I'm reading a very good book.
+leer|to read|Me gusta leer antes de dormir.|I like reading before bed.
+escribir|to write|Escribo una carta a mi madre.|I'm writing a letter to my mother.
+hablar|to speak|¿Hablas inglés?|Do you speak English?
+entender|to understand|No entiendo, ¿puedes repetir?|I don't understand, can you repeat that?
+la palabra|word|Aprendo una palabra nueva cada día.|I learn a new word every day.
+el perro|dog|El perro duerme en el sofá.|The dog sleeps on the sofa.
+el gato|cat|Mi gato es muy curioso.|My cat is very curious.
+el pájaro|bird|Un pájaro canta en el jardín.|A bird is singing in the garden.
+el árbol|tree|Hay un árbol enorme en la plaza.|There's a huge tree in the square.
+la flor|flower|Estas flores huelen muy bien.|These flowers smell lovely.
+el jardín|garden|Comemos en el jardín.|We eat in the garden.
+la playa|beach|Vamos a la playa el sábado.|We're going to the beach on Saturday.
+el mar|sea|El mar está tranquilo hoy.|The sea is calm today.
+la montaña|mountain|Subimos la montaña a pie.|We climbed the mountain on foot.
+el río|river|El río pasa por el pueblo.|The river runs through the village.
+el pueblo|village, small town|Vivo en un pueblo pequeño.|I live in a small village.
+la ciudad|city|Londres es una ciudad enorme.|London is a huge city.
+la calle|street|La tienda está en esta calle.|The shop is on this street.
+la tienda|shop|La tienda abre a las nueve.|The shop opens at nine.
+el mercado|market|Compramos fruta en el mercado.|We buy fruit at the market.
+comprar|to buy|Quiero comprar un regalo.|I want to buy a present.
+el regalo|present, gift|¡Gracias por el regalo!|Thanks for the present!
+barato|cheap|Este restaurante es bueno y barato.|This restaurant is good and cheap.
+caro|expensive|El hotel es un poco caro.|The hotel is a bit expensive.
+el dinero|money|No llevo dinero en efectivo.|I'm not carrying any cash.
+el tren|train|El tren sale a las ocho.|The train leaves at eight.
+el coche|car|Aparcamos el coche aquí.|We parked the car here.
+el billete|ticket|Necesito un billete de ida y vuelta.|I need a return ticket.
+la estación|station|¿Dónde está la estación?|Where is the station?
+el aeropuerto|airport|Llegamos al aeropuerto temprano.|We got to the airport early.
+viajar|to travel|Me encanta viajar en tren.|I love travelling by train.
+el viaje|trip, journey|¡Buen viaje!|Have a good trip!
+la maleta|suitcase|Mi maleta pesa mucho.|My suitcase is very heavy.
+la habitación|room|Quiero una habitación doble.|I'd like a double room.
+la llave|key|No encuentro las llaves.|I can't find the keys.
+la puerta|door|Cierra la puerta, por favor.|Close the door, please.
+la ventana|window|Abre la ventana, hace calor.|Open the window, it's hot.
+la mesa|table|Una mesa para dos, por favor.|A table for two, please.
+la silla|chair|Esta silla es muy cómoda.|This chair is very comfortable.
+la cama|bed|Me voy a la cama.|I'm going to bed.
+la cocina|kitchen; cooking|Me gusta la cocina española.|I like Spanish cooking.
+cocinar|to cook|Mi pareja cocina muy bien.|My partner cooks very well.
+la amiga / el amigo|friend|Voy al cine con una amiga.|I'm going to the cinema with a friend.
+la familia|family|Mi familia vive en el norte.|My family lives in the north.
+el hermano|brother|Mi hermano es mayor que yo.|My brother is older than me.
+la hermana|sister|Tengo una hermana.|I have a sister.
+el trabajo|work, job|Voy al trabajo en metro.|I go to work on the Tube.
+trabajar|to work|Trabajo desde casa los viernes.|I work from home on Fridays.
+la reunión|meeting|Tengo una reunión a las diez.|I have a meeting at ten.
+la hora|hour; time|¿Qué hora es?|What time is it?
+hoy|today|Hoy no trabajo.|I'm not working today.
+mañana|tomorrow|Mañana vamos al museo.|Tomorrow we're going to the museum.
+ayer|yesterday|Ayer llovió todo el día.|It rained all day yesterday.
+ahora|now|Ahora no puedo, lo siento.|I can't right now, sorry.
+siempre|always|Siempre llega tarde.|He's always late.
+nunca|never|Nunca he estado en México.|I've never been to Mexico.
+a veces|sometimes|A veces corro por el parque.|Sometimes I run in the park.
+temprano|early|Me levanto temprano.|I get up early.
+tarde|late; afternoon|Ya es muy tarde.|It's already very late.
+rápido|fast, quickly|Habla muy rápido.|She speaks very fast.
+despacio|slowly|¿Puedes hablar más despacio?|Can you speak more slowly?
+grande|big|Es una casa muy grande.|It's a very big house.
+pequeño|small|Tengo un piso pequeño.|I have a small flat.
+nuevo|new|¿Es nuevo tu móvil?|Is your phone new?
+viejo|old|Este puente es muy viejo.|This bridge is very old.
+bonito|pretty, nice|¡Qué pueblo tan bonito!|What a pretty village!
+fácil|easy|Es más fácil de lo que parece.|It's easier than it looks.
+difícil|difficult|Este crucigrama es difícil.|This crossword is difficult.
+cansado|tired|Estoy muy cansado hoy.|I'm very tired today.
+contento|pleased, happy|Estoy contento con el resultado.|I'm pleased with the result.
+triste|sad|Es una película triste.|It's a sad film.
+tranquilo|calm, quiet|Es un barrio muy tranquilo.|It's a very quiet neighbourhood.
+el barrio|neighbourhood|Mi barrio tiene muchos cafés.|My neighbourhood has lots of cafés.
+cerca|near|El metro está cerca.|The Tube station is nearby.
+lejos|far|¿Está lejos el museo?|Is the museum far?
+a la derecha|on the right|El baño está a la derecha.|The toilet is on the right.
+a la izquierda|on the left|Gire a la izquierda.|Turn left.
+todo recto|straight on|Siga todo recto.|Keep going straight on.
+el baño|toilet; bathroom|¿Dónde está el baño?|Where is the toilet?
+la farmacia|chemist's|Hay una farmacia en la esquina.|There's a chemist's on the corner.
+la esquina|corner|Nos vemos en la esquina.|See you on the corner.
+el médico|doctor|Tengo cita con el médico.|I have a doctor's appointment.
+la cabeza|head|Me duele la cabeza.|I have a headache.
+el pie|foot|Vamos a pie.|Let's go on foot.
+correr|to run|Corro diez kilómetros los domingos.|I run ten kilometres on Sundays.
+caminar|to walk|Me gusta caminar por el campo.|I like walking in the countryside.
+el campo|countryside; field|Pasamos el fin de semana en el campo.|We spent the weekend in the countryside.
+el fin de semana|weekend|¿Qué haces el fin de semana?|What are you doing at the weekend?
+las vacaciones|holidays|Nos vamos de vacaciones en julio.|We're going on holiday in July.
+la música|music|Escucho música mientras trabajo.|I listen to music while I work.
+escuchar|to listen|Escucha esta canción.|Listen to this song.
+bailar|to dance|No sé bailar salsa.|I can't dance salsa.
+la canción|song|Es mi canción favorita.|It's my favourite song.
+el cielo|sky|El cielo está despejado esta noche.|The sky is clear tonight.
+la estrella|star|Se ven muchas estrellas en el campo.|You can see lots of stars in the countryside.
+la luna|moon|Esta noche hay luna llena.|There's a full moon tonight.
+el mundo|world|Quiero viajar por todo el mundo.|I want to travel all over the world.
+el país|country|España es un país muy diverso.|Spain is a very diverse country.
+el idioma|language|Hablo dos idiomas.|I speak two languages.
+aprender|to learn|Estoy aprendiendo español.|I'm learning Spanish.
+saber|to know (a fact)|No sé dónde está.|I don't know where it is.
+conocer|to know (a person or place)|¿Conoces Madrid?|Do you know Madrid?
+querer|to want; to love|Quiero un café.|I want a coffee.
+poder|can, to be able|¿Puedo pagar con tarjeta?|Can I pay by card?
+tener|to have|Tengo dos hijos.|I have two children.
+ir|to go|Vamos al cine esta noche.|We're going to the cinema tonight.
+venir|to come|¿Vienes con nosotros?|Are you coming with us?
+hacer|to do; to make|¿Qué haces?|What are you doing?
+dormir|to sleep|No he dormido bien.|I haven't slept well.
+esperar|to wait; to hope|Te espero en la puerta.|I'll wait for you at the door.
+ayudar|to help|¿Me puedes ayudar?|Can you help me?
+abrir|to open|¿A qué hora abre el museo?|What time does the museum open?
+cerrar|to close|Las tiendas cierran a las ocho.|The shops close at eight.
+empezar|to start|La película empieza a las nueve.|The film starts at nine.
+terminar|to finish|Termino de trabajar a las seis.|I finish work at six.
+gracias|thank you|Muchas gracias por todo.|Thank you so much for everything.
+de nada|you're welcome|Gracias. De nada.|Thanks. You're welcome.
+por favor|please|Dos cafés, por favor.|Two coffees, please.
+perdón|sorry; excuse me|Perdón, ¿está libre esta silla?|Excuse me, is this chair free?
+vale|OK (in Spain)|¿Quedamos a las ocho? Vale.|Shall we meet at eight? OK.
+¡qué bien!|how nice! great!|¿Te vas a Sevilla? ¡Qué bien!|You're going to Seville? Great!
+la sobremesa|chatting at the table after a meal|La sobremesa duró dos horas.|We sat chatting after lunch for two hours.
+madrugar|to get up very early|Mañana tengo que madrugar.|I have to get up really early tomorrow.
+el paseo|a stroll|Damos un paseo después de cenar.|We go for a stroll after dinner.
+la siesta|nap|Los domingos me echo la siesta.|On Sundays I have a nap.
+la sombra|shade; shadow|Sentémonos a la sombra.|Let's sit in the shade.`.split('\n').map(l => l.split('|'));
+/* Used only if Wiktionary can't be reached */
+const WORDS = [
+  ['apricity','noun','The warmth of the sun in winter.'],
+  ['crepuscular','adjective','Relating to twilight; active at dawn and dusk.'],
+  ['petrichor','noun','The pleasant smell of earth after rain.'],
+  ['susurrus','noun','A soft whispering or rustling sound.'],
+  ['quidnunc','noun','A person who is eager to know the latest gossip.'],
+  ['borborygmus','noun','A rumbling noise in the stomach.'],
+  ['lethologica','noun','Being unable to remember the word you want.'],
+  ['sesquipedalian','adjective','Given to using long words.'],
+  ['gongoozler','noun','A person who idly watches boats on a canal.'],
+  ['snollygoster','noun','A shrewd, unprincipled person, especially a politician.'],
+  ['ultracrepidarian','noun','Someone who gives opinions beyond their knowledge.'],
+  ['velleity','noun','A wish too faint to lead to any action.'],
+  ['sprezzatura','noun','Studied carelessness; effortless-looking grace.'],
+  ['groak','verb','To watch someone eat, silently hoping to be offered some.'],
+  ['mumpsimus','noun','A stubborn adherence to a mistake once it has been pointed out.'],
+  ['defenestration','noun','The act of throwing someone out of a window.']
+];
+const POS = { n: 'noun', v: 'verb', adj: 'adjective', adv: 'adverb', prep: 'preposition', interj: 'interjection', pron: 'pronoun', conj: 'conjunction', phr: 'phrase', 'prop n': 'proper noun', num: 'numeral', prefix: 'prefix', suffix: 'suffix', det: 'determiner' };
+const GRIM = /\b(murder\w*|rap(e|ed|es|ist)|sexual\w*|suicid\w*|stabb\w*|shot dead|abus\w*|molest\w*|porn\w*|genital\w*|corpse\w*|massacre\w*|child (death|abuse)|killed)\b/i;
+const R2J = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -207,12 +416,13 @@ const MIN = 60000;
 const empty = m => `<li class="empty">${esc(m)}</li>`;
 const link = (href, inner, cls) => `<a${cls ? ` class="${cls}"` : ''} href="${esc(href)}" target="_blank" rel="noopener">${inner}</a>`;
 const text = html => (new DOMParser().parseFromString(html || '', 'text/html').body.textContent || '').replace(/\s+/g, ' ').trim();
-const host = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
-const fmtN = n => n >= 1e6 ? (n / 1e6).toFixed(1) + 'M' : n >= 1e3 ? Math.round(n / 1e3) + 'k' : String(n);
+const valid = d => d instanceof Date && !isNaN(d);
+const utc = s => new Date(String(s).replace(' ', 'T') + 'Z');
 const dur = s => { const h = Math.floor(s / 3600), m = Math.round(s % 3600 / 60); return h ? `${h}h ${p2(m)}m` : `${m} min`; };
 const ago = d => { const m = Math.round((Date.now() - d) / MIN); if (m < 60) return Math.max(1, m) + 'm ago'; const h = Math.round(m / 60); return h < 24 ? h + 'h ago' : Math.round(h / 24) + 'd ago'; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const dayNo = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
 const LS = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
@@ -220,13 +430,19 @@ const LS = {
 
 let framed = false; try { framed = self !== top; } catch (e) { framed = true; }
 let demo = false;
-const S = { pics: {}, art: [], ok: 0, fails: 0 };
+const S = { pics: {}, art: [], ok: 0, fails: 0, rot: 0 };
 
-function getJSON(url, ms = 15000) {
+function fetchWith(url, as, ms = 15000) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
   return fetch(url, { signal: c.signal, cache: 'no-store' })
-    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return as === 'text' ? r.text() : r.json(); })
     .finally(() => clearTimeout(t));
+}
+const getJSON = u => fetchWith(u, 'json');
+async function relay(feed) {
+  const j = await getJSON(R2J + encodeURIComponent(feed));
+  if (j.status !== 'ok') throw new Error(j.message || 'relay error');
+  return j.items || [];
 }
 
 /* ---------- Loaders ---------- */
@@ -235,7 +451,6 @@ async function loadWiki() {
   const u = d => `https://en.wikipedia.org/api/rest_v1/feed/featured/${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`;
   const d = new Date(); let j;
   try { j = await getJSON(u(d)); } catch (e) { d.setDate(d.getDate() - 1); j = await getJSON(u(d)); }
-  S.wiki = j;
   const im = j.image;
   if (im) {
     const src = (im.thumbnail && im.thumbnail.source) || (im.image && im.image.source);
@@ -247,21 +462,51 @@ async function loadWiki() {
       link: im.file_page || 'https://commons.wikimedia.org/'
     };
   }
-  renderWiki(); firstPic();
+  S.otd = shuffle((j.onthisday || []).filter(o => o.text)); otdI = 0; rotOtd();
+  firstPic();
 }
-async function loadGu() {
+async function loadPn() {
   if (demo) return;
-  const b = 'https://content.guardianapis.com/', k = encodeURIComponent(CFG.guardianKey);
-  let items = [];
-  try { const j = await getJSON(`${b}uk?show-editors-picks=true&api-key=${k}`); items = (j.response && j.response.editorsPicks) || []; } catch (e) {}
-  if (!items.length) { const j = await getJSON(`${b}search?order-by=newest&page-size=10&section=${encodeURIComponent('uk-news|world|politics|business|science|environment|culture')}&api-key=${k}`); items = j.response.results || []; }
-  S.gu = items.slice(0, 8); renderGu();
+  S.pn = (await relay('https://www.positive.news/feed/')).map(i => ({
+    t: i.title, u: i.link, d: utc(i.pubDate),
+    c: (i.categories || []).find(c => !/what went right/i.test(c)) || 'Positive News',
+    x: text(i.description).replace(/The post .*$/, '').trim() }));
+  renderFeeds();
 }
-async function loadHn() {
+async function loadAo() {
   if (demo) return;
-  const j = await getJSON('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=30');
-  const now = Date.now() / 1000, rank = h => (h.points - 1) / Math.pow((now - h.created_at_i) / 3600 + 2, 1.8);
-  S.hn = (j.hits || []).filter(h => h.title).sort((a, b) => rank(b) - rank(a)).slice(0, 8); renderHn();
+  const x = new DOMParser().parseFromString(await fetchWith('https://www.atlasobscura.com/feeds/latest', 'text'), 'text/xml');
+  S.ao = [...x.querySelectorAll('item')].slice(0, 20).map(i => {
+    const g = s => (i.querySelector(s) || {}).textContent || '';
+    const m = g('description').match(/<img[^>]+src="([^"]+)"/);
+    return { t: g('title'), u: g('link'), d: new Date(g('pubDate')), c: /\/places\//.test(g('link')) ? 'Place' : 'Story', img: m ? m[1].replace(/&amp;/g, '&') : '' };
+  });
+  renderFeeds();
+}
+async function loadNto() {
+  if (demo) return;
+  S.nto = (await relay('https://www.reddit.com/r/nottheonion/.rss')).filter(i => i.title && !GRIM.test(i.title))
+    .map(i => ({ t: i.title, u: i.link, d: utc(i.pubDate), c: 'r/nottheonion' }));
+  renderFeeds();
+}
+async function loadWotd() {
+  if (demo) return;
+  const j = await getJSON('https://en.wiktionary.org/w/api.php?action=parse&page=Wiktionary:Word_of_the_day&prop=text&format=json&origin=*');
+  const d = new DOMParser().parseFromString(j.parse.text['*'], 'text/html');
+  const t = d.getElementById('WOTD-rss-title'), desc = d.getElementById('WOTD-rss-description');
+  if (!t || !desc) throw new Error('word of the day not found');
+  const row = t.closest('td'), pi = row && row.querySelector('i'), lab = row && row.querySelector('.usage-label-term');
+  const defs = [];
+  desc.querySelectorAll('li').forEach(li => {
+    const c = li.cloneNode(true);
+    c.querySelectorAll('ol,ul,dl,.usage-label-sense').forEach(x => x.remove());
+    const s = c.textContent.replace(/\s+/g, ' ').trim();
+    if (s.length > 3 && defs.length < 3) defs.push(s);
+  });
+  const p = desc.querySelector('p'), word = t.textContent.trim(), pos = pi ? pi.textContent.trim() : '';
+  S.wotd = { word, pos: [POS[pos] || pos, lab ? lab.textContent.replace(/[()]/g, '').trim() : ''].filter(Boolean).join(' · '),
+    defs, note: p ? p.textContent.replace(/\s+/g, ' ').trim() : '', link: 'https://en.wiktionary.org/wiki/' + encodeURIComponent(word) };
+  renderWotd();
 }
 async function loadApod() {
   if (demo) return;
@@ -326,47 +571,57 @@ function showPic(k) {
     if (p.fallback && !img.dataset.fb) { img.dataset.fb = 1; img.src = p.fallback; return; }
     delete S.pics[k]; cur = null; nextPic();
   };
-  if (!$('picImg').getAttribute('src')) $('picTitle').textContent = 'Loading pictures…';
   img.src = p.src;
 }
 
 /* ---------- Renderers ---------- */
-function renderWiki() {
-  const j = S.wiki; if (!j) return;
-  const t = j.tfa;
-  if (t) {
-    $('tfa').href = (t.content_urls && t.content_urls.desktop.page) || 'https://en.wikipedia.org/';
-    $('tfaT').textContent = (t.titles && t.titles.normalized) || t.title || '';
-    $('tfaX').textContent = t.extract || '';
-    const im = $('tfaI'); if (t.thumbnail) im.src = t.thumbnail.source; else im.removeAttribute('src');
-  }
-  $('itn').innerHTML = (j.news || []).slice(0, 5).map(n => {
-    const l = (n.links || [])[0];
-    const href = l && l.content_urls ? l.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/Portal:Current_events';
-    return `<li>${link(href, `<span class="hl">${esc(text(n.story))}</span>`)}</li>`;
-  }).join('') || empty('No stories in the feed today.');
-  const mr = ((j.mostread && j.mostread.articles) || []).filter(a => !/^(Special:|Main_Page)/.test(a.title || '')).slice(0, 8);
-  $('mr').innerHTML = mr.map((a, i) => `<li>${link(a.content_urls ? a.content_urls.desktop.page : 'https://en.wikipedia.org/wiki/' + encodeURIComponent(a.title),
-    `<span class="hl"><span class="num">${i + 1}</span>${esc((a.titles && a.titles.normalized) || a.title)}</span><div class="meta">${esc(a.description || 'Wikipedia')}${a.views ? ' · ' + fmtN(a.views) + ' views' : ''}</div>`)}</li>`).join('') || empty('No list yet today.');
-  S.otd = shuffle((j.onthisday || []).filter(o => o.text));
-  otdI = 0; rotOtd();
+function feedList(id, arr, opts = {}) {
+  if (!arr) return;
+  if (!arr.length) { $(id).innerHTML = empty('Nothing new right now.'); return; }
+  const off = S.rot % arr.length, a = arr.slice(off).concat(arr.slice(0, off)).slice(0, 8);
+  $(id).innerHTML = a.map((i, n) => {
+    const body = `<div><span class="hl">${esc(i.t)}</span>${opts.sum && n === 0 && i.x ? `<div class="sum">${esc(i.x)}</div>` : ''}<div class="meta">${esc(i.c)}${valid(i.d) ? ' · ' + ago(i.d) : ''}</div></div>`;
+    return `<li>${link(i.u, opts.thumb ? `<img alt="" loading="lazy"${i.img ? ` src="${esc(i.img)}"` : ''}>${body}` : body, opts.thumb ? 'row' : '')}</li>`;
+  }).join('');
+}
+function renderFeeds() {
+  feedList('pn', S.pn, { sum: true });
+  feedList('ao', S.ao, { thumb: true });
+  feedList('nto', S.nto);
   relayout();
 }
-function renderGu() {
-  $('gu').innerHTML = S.gu.map((a, i) => `<li class="${i ? '' : 'lead'}">${link(a.webUrl,
-    `<span class="hl">${esc(a.webTitle)}</span><div class="meta">${esc(a.sectionName || '')}${a.webPublicationDate ? ' · ' + ago(new Date(a.webPublicationDate)) : ''}</div>`)}</li>`).join('') || empty('No stories right now.');
+function renderWotd() {
+  const w = S.wotd || (() => { const f = WORDS[dayNo(new Date()) % WORDS.length]; return { word: f[0], pos: f[1], defs: [f[2]], note: '', link: 'https://en.wiktionary.org/wiki/' + f[0] }; })();
+  $('wd').href = w.link; $('wdW').textContent = w.word; $('wdP').textContent = w.pos || '';
+  $('wdD').innerHTML = w.defs.slice(0, 2).map(d => `<li><span>${esc(d)}</span></li>`).join('');
+  $('wdN').textContent = w.note || '';
   relayout();
 }
-function renderHn() {
-  $('hn').innerHTML = S.hn.map(h => `<li>${link(h.url || 'https://news.ycombinator.com/item?id=' + h.objectID,
-    `<span class="hl">${esc(h.title)}</span><div class="meta">${h.points} points · ${h.num_comments || 0} comments${h.url ? ' · ' + esc(host(h.url)) : ''}</div>`)}</li>`).join('');
-  relayout();
+let esI = 0;
+function renderEs() {
+  esI = dayNo(new Date()) % ES.length;
+  const [w, en, ex, tr] = ES[esI];
+  $('esW').textContent = w; $('esE').textContent = en; $('esX').textContent = ex; $('esT').textContent = tr;
 }
+function say() {
+  if (!('speechSynthesis' in window)) return;
+  const [w, , ex] = ES[esI], voices = speechSynthesis.getVoices();
+  const v = voices.find(x => /^es[-_]ES/i.test(x.lang)) || voices.find(x => /^es/i.test(x.lang));
+  speechSynthesis.cancel();
+  [w.replace(/[¡!]/g, ''), ex].forEach((t, i) => {
+    const u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .85; if (v) u.voice = v;
+    if (i === 1) u.onend = () => $('esSay').classList.remove('on');
+    speechSynthesis.speak(u);
+  });
+  $('esSay').classList.add('on'); setTimeout(() => $('esSay').classList.remove('on'), 8000);
+}
+if ('speechSynthesis' in window) { $('esSay').addEventListener('click', say); speechSynthesis.getVoices(); }
+else $('esSay').classList.add('off');
 function renderMix() {
   $('mxTag').textContent = 'Mixcloud · ' + S.mix.tag.replace(/-/g, ' ');
   $('mx').innerHTML = S.mix.items.map(m => {
     const pic = m.pictures && (m.pictures.medium || m.pictures.thumbnail);
-    return `<li>${link(m.url, `${pic ? `<img src="${esc(pic)}" alt="" loading="lazy">` : '<img alt="">'}<div><span class="hl">${esc(m.name)}</span><div class="meta">${esc((m.user && m.user.name) || '')} · ${dur(m.audio_length)}</div></div>`, 'mix')}</li>`;
+    return `<li>${link(m.url, `<img alt="" loading="lazy"${pic ? ` src="${esc(pic)}"` : ''}><div><span class="hl">${esc(m.name)}</span><div class="meta">${esc((m.user && m.user.name) || '')} · ${dur(m.audio_length)}</div></div>`, 'mix')}</li>`;
   }).join('');
   $('mxS').classList.remove('off');
   relayout();
@@ -384,7 +639,7 @@ function rotOtd() {
 /* Fit each column to the screen: first drop the last items from the fullest lists, then whole sections from the bottom */
 function relayout() {
   if (document.documentElement.getAttribute('data-o') === 'n') return;
-  document.querySelectorAll('.news,.deep').forEach(col => {
+  document.querySelectorAll('.news,.words').forEach(col => {
     col.querySelectorAll('[hidden]').forEach(el => { el.hidden = false; });
     const over = () => col.scrollHeight > col.clientHeight + 2;
     for (let g = 0; g < 60 && over(); g++) {
@@ -396,16 +651,16 @@ function relayout() {
       if (!best) break;
       const v = best.querySelectorAll('li:not([hidden])'); v[v.length - 1].hidden = true;
     }
-    const secs = [...col.querySelectorAll('.sec:not(.off)')];
+    const secs = [...col.querySelectorAll('.sec:not(.off)')].sort((a, b) => (a.dataset.drop ? 1 : 0) - (b.dataset.drop ? 1 : 0));
     while (over() && secs.length > 1) secs.pop().hidden = true;
   });
 }
 let rt; const later = () => { clearTimeout(rt); rt = setTimeout(relayout, 120); };
 addEventListener('resize', later);
-if (window.ResizeObserver) { const ro = new ResizeObserver(later); document.querySelectorAll('.news,.deep').forEach(c => ro.observe(c)); }
+if (window.ResizeObserver) { const ro = new ResizeObserver(later); document.querySelectorAll('.news,.words').forEach(c => ro.observe(c)); }
 if (document.fonts) document.fonts.ready.then(relayout);
 
-/* ---------- Challenges ---------- */
+/* ---------- Daily games ---------- */
 let done = LS.get('desk.done', {});
 function streak(id) {
   const set = new Set(done[id] || []), d = new Date();
@@ -419,7 +674,7 @@ function renderTiles() {
     const on = (done[id] || []).includes(today), s = streak(id); if (on) c++;
     return `<div class="tile${on ? ' done' : ''}">${link(url, `<b>${esc(name)}</b><span>${esc(sub)}</span>`)}<button type="button" data-id="${id}" aria-pressed="${on}" aria-label="${esc(name)} done today" title="${s > 1 ? s + '-day streak' : 'Mark done'}"><i></i>${s > 1 ? s + 'd' : ''}</button></div>`;
   }).join('');
-  $('playCount').textContent = `${c} of ${GAMES.length} done today`;
+  $('playCount').textContent = `${c} of ${GAMES.length} done today · tick when played`;
 }
 $('tiles').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -436,7 +691,7 @@ function isoWeek(d) {
 }
 let lastDay = dkey(new Date()), lastAuto = null, flip = false;
 function applyDim(n) {
-  const x = n.getHours() + n.getMinutes() / 60, a = CFG.dimFrom > CFG.dimTo ? (x >= CFG.dimFrom || x < CFG.dimTo) : (x >= CFG.dimFrom && x < CFG.dimTo);
+  const x = n.getHours() + n.getMinutes() / 60, a = !framed && (CFG.dimFrom > CFG.dimTo ? (x >= CFG.dimFrom || x < CFG.dimTo) : (x >= CFG.dimFrom && x < CFG.dimTo));
   if (a !== lastAuto) { lastAuto = a; flip = false; }
   document.documentElement.classList.toggle('dim', a !== flip);
 }
@@ -448,7 +703,7 @@ function tick() {
   const len = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 366 : 365;
   $('di').textContent = `Week ${isoWeek(n)} · day ${doy} · ${len - doy} days left in ${y}`;
   applyDim(n);
-  if (dkey(n) !== lastDay) { lastDay = dkey(n); renderTiles(); safe(loadWiki); }
+  if (dkey(n) !== lastDay) { lastDay = dkey(n); renderTiles(); renderEs(); safe(loadWiki); safe(loadWotd); }
 }
 $('time').addEventListener('click', () => { flip = !flip; applyDim(new Date()); });
 
@@ -461,22 +716,24 @@ function safe(fn, onFail) {
 const failMsg = (id, name) => () => { if (!demo && /Loading/.test($(id).textContent)) $(id).innerHTML = empty(`Couldn't reach ${name}. Trying again shortly.`); };
 
 $('wl').innerHTML = WANDER.map(([n, u]) => link(u, esc(n))).join('');
-renderTiles(); tick();
+renderTiles(); renderEs(); tick();
 if (location.hash === '#demo') startDemo();
 else {
-  safe(loadWiki, () => { failMsg('itn', 'Wikipedia')(); if (!S.wiki) { $('tfaT').textContent = 'Couldn\u2019t reach Wikipedia'; $('otd').textContent = 'Trying again shortly.'; } }); safe(loadGu, failMsg('gu', 'The Guardian')); safe(loadHn, failMsg('hn', 'Hacker News'));
+  safe(loadPn, failMsg('pn', 'Positive News')); safe(loadAo, failMsg('ao', 'Atlas Obscura')); safe(loadNto, failMsg('nto', 'Not the Onion'));
+  safe(loadWotd, () => { if (!S.wotd) renderWotd(); });
+  safe(loadWiki, () => { if (!S.otd) $('otd').textContent = 'Couldn’t reach Wikipedia. Trying again shortly.'; });
   safe(loadApod); safe(loadArt); safe(loadMix, hideMix);
 }
 setInterval(tick, 5000);
 setInterval(rotOtd, 45000);
 setInterval(nextPic, CFG.slideMins * MIN);
-setInterval(() => safe(loadGu), 10 * MIN);
-setInterval(() => safe(loadHn), 10 * MIN);
+setInterval(() => { S.rot++; renderFeeds(); }, CFG.newsTurnMins * MIN);
+setInterval(() => { safe(loadPn); safe(loadAo); safe(loadNto); }, 30 * MIN);
 setInterval(() => safe(loadWiki), 30 * MIN);
 setInterval(() => safe(loadArt), 60 * MIN);
 setInterval(() => safe(loadMix), 120 * MIN);
-setInterval(() => safe(loadApod), 180 * MIN);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { tick(); safe(loadGu); safe(loadHn); } });
+setInterval(() => { safe(loadApod); safe(loadWotd); }, 180 * MIN);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 if (!framed) setTimeout(() => location.reload(), 360 * MIN);   // a fresh start every six hours keeps an always-on tab healthy
 
 /* ---------- Sample content, used only in a preview that can't reach the feeds ---------- */
@@ -497,50 +754,37 @@ function art(kind) {
 }
 function startDemo() {
   demo = true;
-  const ago = m => new Date(Date.now() - m * MIN).toISOString();
+  const at = h => new Date(Date.now() - h * 36e5);
   S.pics = {
     apod: { src: art('sky'), kick: 'Astronomy Picture of the Day · NASA', title: 'The Heart Nebula in hydrogen light', credit: 'Sample image', link: 'https://apod.nasa.gov/' },
     art: { src: art('land'), kick: 'From the collection · Art Institute of Chicago', title: 'Evening mist over the Levels', credit: 'Sample artwork, 1834', link: 'https://www.artic.edu/' },
     potd: { src: art('coast'), kick: 'Picture of the day · Wikimedia Commons', title: 'Chalk cliffs at low tide, early morning', credit: 'Sample photograph', link: 'https://commons.wikimedia.org/' }
   };
   S.art = [];
-  S.gu = [
-    ['Storm warnings issued for western coasts as gales expected overnight', 'UK news', 35],
-    ['Restored medieval world map goes on display after decade-long project', 'Culture', 80],
-    ['Central banks signal a slower path for rate cuts into the new year', 'Business', 120],
-    ['Deep-sea survey finds dozens of species new to science', 'Science', 170],
-    ['Ministers face questions over rail upgrade timetable', 'Politics', 210],
-    ['The quiet revival of the British seaside lido', 'Life and style', 260],
-    ['Ancient footprints push back the date of a lost coastline', 'Science', 300]
-  ].map(([t, s, m]) => ({ webTitle: t, sectionName: s, webPublicationDate: ago(m), webUrl: 'https://www.theguardian.com/uk' }));
-  S.hn = [
-    ['Show HN: A tiny e-ink weather station that runs for a year on one charge', 412, 188, 'https://example.com/a'],
-    ['How the 1950s Ordnance Survey drew contour lines by hand', 365, 97, 'https://example.com/b'],
-    ['A visual history of the shipping container', 298, 140, 'https://example.com/c'],
-    ['Why lighthouses switched from Fresnel lenses to LEDs', 251, 76, 'https://example.com/d'],
-    ['Reverse-engineering a 1980s synthesiser ROM', 230, 64, 'https://example.com/e']
-  ].map(([title, points, num_comments, url]) => ({ title, points, num_comments, url }));
-  S.wiki = {
-    tfa: { titles: { normalized: 'Mary Celeste' }, extract: 'The Mary Celeste was an American merchant brigantine found drifting and deserted in the Atlantic off the Azores in December 1872. Her crew and passengers were never seen again, and the ship became one of the great maritime mysteries.', content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Mary_Celeste' } } },
-    news: [
-      { story: 'Astronomers report the most distant galaxy yet confirmed by spectroscopy.' },
-      { story: 'A record-breaking cold spell grips northern Scandinavia.' },
-      { story: 'Restoration of a Gothic cathedral spire is completed after six years.' }
-    ],
-    mostread: { articles: [
-      ['Geminids', 'Annual December meteor shower', 412000], ['Winter solstice', 'Astronomical event', 288000], ['Mary Celeste', 'Ship found abandoned in 1872', 241000],
-      ['Advent', 'Christian liturgical season', 205000], ['Aurora', 'Natural light display in the sky', 187000], ['The Observer', 'British Sunday newspaper', 120000]
-    ].map(([t, d, v]) => ({ title: t, titles: { normalized: t }, description: d, views: v, content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(t.replace(/ /g, '_')) } } })) },
-    onthisday: [
-      { year: 1872, text: 'The Mary Celeste is found drifting and deserted in the Atlantic Ocean.' },
-      { year: 1791, text: 'The Observer, the world’s first Sunday newspaper, is published for the first time.' },
-      { year: 1674, text: 'Jacques Marquette founds a mission on the shores of Lake Michigan, on the site of present-day Chicago.' }
-    ]
-  };
+  S.pn = [
+    ['What went right this week: the good news that matters', 'Conservation', 'A rare bird returns from the brink, and more stories of progress from around the world.', 30],
+    ['The village that turned its old phone box into a seed library', 'Society', '', 52],
+    ['Coastal meadows are storing more carbon than expected, study finds', 'Environment', '', 75]
+  ].map(([t, c, x, h]) => ({ t, c, x, d: at(h), u: 'https://www.positive.news/' }));
+  S.ao = [
+    ['Crypt of St Sophrony in Tolleshunt Knights, England', 'Place', '#5a4a3a', 20],
+    ['The forgotten tide mills of the Suffolk coast', 'Story', '#3f5a63', 40],
+    ['A Victorian fernery hidden behind a terraced house', 'Place', '#4d5f3c', 60]
+  ].map(([t, c, col, h]) => ({ t, c, d: at(h), img: art(col), u: 'https://www.atlasobscura.com/' }));
+  S.nto = [
+    'Council apologises after new road sign points drivers into the sea',
+    'Man reunited with wallet lost 40 years ago inside a cinema wall',
+    'Museum asks visitors to stop trying to wake its sleeping statue'
+  ].map((t, i) => ({ t, c: 'r/nottheonion', d: at(3 + i * 4), u: 'https://www.reddit.com/r/nottheonion/' }));
+  S.wotd = { word: 'apricity', pos: 'noun · rare', defs: ['The warmth of the sun in winter.'], note: 'A good word for a bright, cold December morning.', link: 'https://en.wiktionary.org/wiki/apricity' };
+  S.otd = [
+    { year: 1872, text: 'The Mary Celeste is found drifting and deserted in the Atlantic Ocean.' },
+    { year: 1791, text: 'The Observer, the world’s first Sunday newspaper, is published for the first time.' }
+  ];
   S.mix = { tag: 'ambient', items: [
     ['Slow Mornings, vol. 8', 'low light mixes', 3377, '#6d5a8a'], ['Blue Hour: an ambient journey', 'Northern Drift', 5420, '#3f6c7a'], ['Progressive sunset session', 'Coastline Radio', 7260, '#b0643c']
   ].map(([name, user, len, c]) => ({ name, user: { name: user }, audio_length: len, url: 'https://www.mixcloud.com/', pictures: { medium: art(c) } })) };
-  renderWiki(); renderGu(); renderHn(); renderMix(); status();
+  renderFeeds(); renderWotd(); renderMix(); otdI = 0; rotOtd(); status();
   cur = null; picI = -1; nextPic();
 }
 })();
